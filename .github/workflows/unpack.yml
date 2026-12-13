@@ -10,22 +10,35 @@ permissions:
 jobs:
   unpack:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check ZIP
+      - name: Find ZIP archive
         run: |
-          test -f Realistic_Tornado_Mod.zip
+          if [ -f "Realistic_Tornado_Mod_FIXED.zip" ]; then
+            ZIP="Realistic_Tornado_Mod_FIXED.zip"
+          elif [ -f "Realistic_Tornado_Mod.zip" ]; then
+            ZIP="Realistic_Tornado_Mod.zip"
+          else
+            echo "ERROR: ZIP archive not found!"
+            ls -la
+            exit 1
+          fi
 
-      - name: Extract project
+          echo "Found archive: $ZIP"
+          unzip -o "$ZIP" -d extracted
+
+      - name: Copy project files
         run: |
-          unzip -o Realistic_Tornado_Mod.zip -d .
+          cp -r extracted/. .
 
-      - name: Commit extracted files
+      - name: Commit files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -m "Extract tornado mod project" || true
+          git commit -m "Extract tornado project" || true
           git push
+          
