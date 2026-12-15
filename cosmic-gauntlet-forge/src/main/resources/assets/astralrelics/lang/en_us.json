@@ -1,0 +1,14 @@
+{
+  "item.astralrelics.chrono_relic": "Chrono Relic",
+  "item.astralrelics.rift_relic": "Rift Relic",
+  "item.astralrelics.ember_relic": "Ember Relic",
+  "item.astralrelics.gravity_relic": "Gravity Relic",
+  "item.astralrelics.aegis_relic": "Aegis Relic",
+  "item.astralrelics.vitality_relic": "Vitality Relic",
+  "item.astralrelics.astral_gauntlet": "Astral Gauntlet",
+  "message.astralrelics.relic_used": "Relic power released",
+  "message.astralrelics.snap_fatal": "The gauntlet's power overwhelms you.",
+  "message.astralrelics.snap_disintegrate": "The snap begins disintegrating your current chunk.",
+  "message.astralrelics.snap_busy": "A disintegration is already active in this dimension.",
+  "message.astralrelics.snap_complete": "The chunk has been disintegrated."
+}

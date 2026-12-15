@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="astralrelics"
+version="${file.jarVersion}"
+displayName="Astral Relics"
+description='''
+An original Minecraft mod featuring six cosmic relics and a powerful gauntlet.
+'''
+
+[[dependencies.astralrelics]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.astralrelics]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

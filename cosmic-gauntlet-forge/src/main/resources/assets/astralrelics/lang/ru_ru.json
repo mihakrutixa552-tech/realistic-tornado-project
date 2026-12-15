@@ -1,0 +1,14 @@
+{
+  "item.astralrelics.chrono_relic": "Реликвия хронологии",
+  "item.astralrelics.rift_relic": "Реликвия разлома",
+  "item.astralrelics.ember_relic": "Реликвия жара",
+  "item.astralrelics.gravity_relic": "Реликвия гравитации",
+  "item.astralrelics.aegis_relic": "Реликвия защиты",
+  "item.astralrelics.vitality_relic": "Реликвия жизни",
+  "item.astralrelics.astral_gauntlet": "Астральная перчатка",
+  "message.astralrelics.relic_used": "Сила реликвии высвобождена",
+  "message.astralrelics.snap_fatal": "Сила перчатки оказалась для тебя непосильной.",
+  "message.astralrelics.snap_disintegrate": "Щелчок начал разрушать текущий чанк.",
+  "message.astralrelics.snap_busy": "В этом измерении уже идёт разрушение.",
+  "message.astralrelics.snap_complete": "Чанк полностью разрушен."
+}
