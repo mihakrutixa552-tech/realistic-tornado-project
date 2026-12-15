@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:netherite_ingot" },
+    { "item": "astralrelics:chrono_relic" },
+    { "item": "astralrelics:rift_relic" },
+    { "item": "astralrelics:ember_relic" },
+    { "item": "astralrelics:gravity_relic" },
+    { "item": "astralrelics:aegis_relic" },
+    { "item": "astralrelics:vitality_relic" }
+  ],
+  "result": {
+    "item": "astralrelics:astral_gauntlet"
+  }
+}
