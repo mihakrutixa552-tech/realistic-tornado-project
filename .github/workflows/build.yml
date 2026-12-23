@@ -1,42 +1,46 @@
-name: Build mod
-
+name: Build Tornado Mod
 on:
-  push:
   workflow_dispatch:
-
+  push:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-
-      - name: Unpack ZIP (if uploaded)
-        run: |
-          if [ -f Realistic_Tornado_Mod.zip ]; then
-            unzip -o -q Realistic_Tornado_Mod.zip -x '.github/*'
-          fi
-
-      - name: Check project files
-        run: |
-          for f in build.gradle settings.gradle gradle.properties src/main/resources/META-INF/mods.toml; do
-            test -f "$f" || { echo "::error::Missing file $f"; exit 1; }
-          done
-
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-
+      - name: Find project (unzip only if needed)
+        run: |
+          if [ -f build.gradle ]; then
+            echo "PROJECT_DIR=$PWD" >> "$GITHUB_ENV"
+          else
+            ZIP=$(ls *.zip 2>/dev/null | head -n 1)
+            if [ -z "$ZIP" ]; then echo "::error::Нет ни build.gradle, ни ZIP в корне репозитория"; exit 1; fi
+            unzip -q -o "$ZIP" -d unpacked
+            FILE=$(find unpacked -name build.gradle | head -n 1)
+            if [ -z "$FILE" ]; then echo "::error::В ZIP нет build.gradle"; exit 1; fi
+            echo "PROJECT_DIR=$PWD/$(dirname "$FILE")" >> "$GITHUB_ENV"
+          fi
+      - name: Create Gradle Wrapper
+        run: |
+          mkdir -p /tmp/w && cd /tmp/w && touch settings.gradle
+          gradle wrapper --gradle-version 8.8
+          cp -r gradlew gradlew.bat gradle "$PROJECT_DIR/"
+          chmod +x "$PROJECT_DIR/gradlew"
       - name: Build
-        run: gradle build --no-daemon --stacktrace
-
-      - uses: actions/upload-artifact@v6
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew build --no-daemon --stacktrace
+      - name: Check JAR
+        run: |
+          ls "$PROJECT_DIR"/build/libs/*.jar || { echo "::error::JAR не создан"; exit 1; }
+      - uses: actions/upload-artifact@v4
         with:
-          name: realistictornado-jar
-          path: build/libs/*.jar
+          name: tornadomod-jar
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
-          
