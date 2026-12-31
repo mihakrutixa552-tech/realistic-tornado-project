@@ -1,0 +1,9 @@
+{
+  "item.tornadomod.storm_map": "Storm Map",
+  "key.categories.tornadomod": "Tornado Mod",
+  "key.tornadomod.console": "Open Tornado Console",
+  "key.tornadomod.radar": "Toggle Tornado Radar",
+  "screen.tornadomod.storm_map": "Storm Map",
+  "screen.tornadomod.close": "Press ESC to close",
+  "screen.tornadomod.map_range": "Range: 1000 m"
+}
