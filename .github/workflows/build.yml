@@ -1,25 +1,87 @@
-name: Inspect original storm visuals
-on: push
+name: Build Tornado Mod - S25 visuals
 permissions:
   contents: read
+on:
+  workflow_dispatch:
+  push:
 jobs:
-  inspect:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Identify original client renderer resources
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Find project (unzip only if needed)
         run: |
-          python3 - <<'PY'
-          from zipfile import ZipFile
-          import base64
-          with ZipFile('TornadoMod.zip') as z:
-              for f in z.namelist():
-                  if '/textures/' in f or '/shaders/' in f or f.endswith('settings.gradle'):
-                      print('ASSET', f)
-                      if f.endswith(('.json','.fsh','.vsh','.gradle','.mcmeta')):
-                          data = base64.b64encode(z.read(f)).decode('ascii')
-                          for i in range(0,len(data),800):
-                              print('STORM_SRC', f, data[i:i+800])
-          PY
+          if [ -f build.gradle ]; then
+            echo "PROJECT_DIR=$PWD" >> "$GITHUB_ENV"
+          else
+            ZIP=$(ls *.zip 2>/dev/null | head -n 1)
+            if [ -z "$ZIP" ]; then echo "::error::Нет ни build.gradle, ни ZIP в корне репозитория"; exit 1; fi
+            unzip -q -o "$ZIP" -d unpacked
+            FILE=$(find unpacked -name build.gradle | head -n 1)
+            if [ -z "$FILE" ]; then echo "::error::В ZIP нет build.gradle"; exit 1; fi
+            echo "PROJECT_DIR=$PWD/$(dirname "$FILE")" >> "$GITHUB_ENV"
+          fi
+      - name: Apply client-only visuals to original sources
+        run: |
+          set -eu
+          test -f "$PROJECT_DIR/src/main/java/com/stormlab/tornado/client/VolumeRenderer.java" && cp "visuals/src/main/java/com/stormlab/tornado/client/VolumeRenderer.java" "$PROJECT_DIR/src/main/java/com/stormlab/tornado/client/VolumeRenderer.java" || exit 1
+          test -f "$PROJECT_DIR/src/main/java/com/stormlab/tornado/client/TornadoRenderer.java" && cp "visuals/src/main/java/com/stormlab/tornado/client/TornadoRenderer.java" "$PROJECT_DIR/src/main/java/com/stormlab/tornado/client/TornadoRenderer.java" || exit 1
+          test -f "$PROJECT_DIR/src/main/resources/assets/tornadomod/shaders/core/storm.fsh" && cp "visuals/src/main/resources/assets/tornadomod/shaders/core/storm.fsh" "$PROJECT_DIR/src/main/resources/assets/tornadomod/shaders/core/storm.fsh" || exit 1
+          test -f "$PROJECT_DIR/src/main/resources/assets/tornadomod/shaders/core/storm_up.fsh" && cp "visuals/src/main/resources/assets/tornadomod/shaders/core/storm_up.fsh" "$PROJECT_DIR/src/main/resources/assets/tornadomod/shaders/core/storm_up.fsh" || exit 1
+      - name: Create Gradle Wrapper
+        run: |
+          mkdir -p /tmp/w && cd /tmp/w && touch settings.gradle
+          gradle wrapper --gradle-version 8.8
+          cp -r gradlew gradlew.bat gradle "$PROJECT_DIR/"
+          chmod +x "$PROJECT_DIR/gradlew"
+      - name: Build
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew build --no-daemon --stacktrace
+      - name: Check JAR
+        run: |
+          set -eu
+          JAR=$(find "$PROJECT_DIR/build/libs" -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -1)
+          test -s "$JAR"
+          for FILE in storm.fsh storm_up.fsh; do
+            FILE="assets/tornadomod/shaders/core/$FILE"
+            unzip -p "$JAR" "$FILE" | cmp - "visuals/src/main/resources/$FILE"
+          done
+          unzip -tq "$JAR" >/dev/null
+          for CLASS in TornadoRenderer VolumeRenderer; do
+            unzip -p "$JAR" "com/stormlab/tornado/client/$CLASS.class" > /dev/null
+          done
+          mkdir dist
+          cp "$JAR" dist/tornadomod-1.20.1-1.3.0-S25.jar
+          sha256sum dist/*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tornado-S25-Forge-1.20.1
+          path: dist/*.jar
+          if-no-files-found: error
+  validate-glsl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile both GLSL 150 shader pairs
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq glslang-tools
+          dir=src/main/resources/assets/tornadomod/shaders/core
+          unzip -p TornadoMod.zip "$dir/storm.vsh" > storm.vert
+          for file in storm storm_up; do
+            cp "visuals/$dir/$file.fsh" "$file.frag"
+            glslangValidator -l storm.vert "$file.frag"
+          done
